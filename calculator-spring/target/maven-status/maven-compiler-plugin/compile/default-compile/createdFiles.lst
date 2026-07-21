@@ -1,0 +1,5 @@
+com\example\calculator\CalculatorService.class
+com\example\calculator\CalculatorController.class
+com\example\calculator\HistoryEntry.class
+com\example\calculator\HistoryRepository.class
+com\example\calculator\CalculatorApplication.class
