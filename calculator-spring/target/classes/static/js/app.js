@@ -2,63 +2,63 @@ document.addEventListener('DOMContentLoaded', function () {
     const display = document.getElementById('display');
     const buttons = document.querySelectorAll('.btn');
 
-    let currentInput = '';
-    let firstValue = null;
-    let operator = null;
+    let expression = '';
+
+    function updateDisplay() {
+        display.value = expression;
+    }
+
+    function calculateExpression() {
+        const match = expression.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+
+        if (!match) {
+            return 'Error';
+        }
+
+        const firstNumber = parseFloat(match[1]);
+        const operator = match[2];
+        const secondNumber = parseFloat(match[3]);
+
+        switch (operator) {
+            case '+': return firstNumber + secondNumber;
+            case '-': return firstNumber - secondNumber;
+            case '*': return firstNumber * secondNumber;
+            case '/':
+                if (secondNumber === 0) {
+                    return 'Error';
+                }
+                return firstNumber / secondNumber;
+            default:
+                return 'Error';
+        }
+    }
 
     buttons.forEach(button => {
         button.addEventListener('click', function () {
             const value = button.dataset.value;
 
             if (/\d/.test(value) || value === '.') {
-                currentInput += value;
-                display.value = currentInput;
+                expression += value;
+                updateDisplay();
             } else if (value === 'C') {
-                currentInput = '';
-                firstValue = null;
-                operator = null;
-                display.value = '';
+                expression = '';
+                updateDisplay();
             } else if (value === '=') {
-                if (firstValue !== null && operator && currentInput !== '') {
-                    const secondValue = parseFloat(currentInput);
-                    let result;
-
-                    switch (operator) {
-                        case '+': result = firstValue + secondValue; break;
-                        case '-': result = firstValue - secondValue; break;
-                        case '*': result = firstValue * secondValue; break;
-                        case '/': result = secondValue === 0 ? 'Error' : firstValue / secondValue; break;
-                        default: result = 'Error';
-                    }
-
-                    display.value = result;
-                    currentInput = String(result);
-                    firstValue = null;
-                    operator = null;
-                }
+                const result = calculateExpression();
+                expression = String(result);
+                updateDisplay();
             } else {
-                if (currentInput !== '') {
-                    if (firstValue === null) {
-                        firstValue = parseFloat(currentInput);
-                    } else if (operator) {
-                        const secondValue = parseFloat(currentInput);
-                        let result;
-
-                        switch (operator) {
-                            case '+': result = firstValue + secondValue; break;
-                            case '-': result = firstValue - secondValue; break;
-                            case '*': result = firstValue * secondValue; break;
-                            case '/': result = secondValue === 0 ? 'Error' : firstValue / secondValue; break;
-                            default: result = 'Error';
-                        }
-
-                        firstValue = result;
-                        display.value = result;
-                    }
-
-                    operator = value;
-                    currentInput = '';
+                if (!expression) {
+                    return;
                 }
+
+                if (/[+\-*/]$/.test(expression)) {
+                    expression = expression.slice(0, -1) + value;
+                } else {
+                    expression += ' ' + value + ' ';
+                }
+
+                updateDisplay();
             }
         });
     });
